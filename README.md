@@ -7,10 +7,15 @@ written in Swift.
 brew install derekelewis/swirc/swirc
 ```
 
-That taps this repository and builds swirc from source, which takes a few minutes. swirc
-needs macOS 27 or later, with the macOS 27 Command Line Tools or Xcode 27 (Swift 6.4).
+On macOS this builds swirc from source, which takes about a minute. swirc runs on macOS 26 or
+later, and building it needs Swift 6.4: Xcode 27 or its Command Line Tools, which need macOS
+26.6 or later.
 
-To build the latest `main` instead of the latest release:
+On Linux it installs the statically linked binary attached to the swirc release, which runs on
+any distribution, on x86_64 or arm64.
+
+To build the latest `main` instead of the latest release (on Linux this also installs
+Homebrew's Swift toolchain):
 
 ```sh
 brew install --HEAD derekelewis/swirc/swirc
@@ -18,15 +23,17 @@ brew install --HEAD derekelewis/swirc/swirc
 
 ## Releasing a new swirc version
 
-1. In swirc, bump the version in `Sources/swirc/Swirc.swift` (`version:`) and
-   `Sources/SwircCore/Client/Client.swift` (`swircVersion`), and merge to `main`.
-2. Publish a GitHub release on swirc with a tag such as `v0.2.0`
-   (`gh release create v0.2.0 --repo derekelewis/swirc --generate-notes`).
-3. The [Bump swirc](.github/workflows/bump.yml) workflow here updates the formula's URL and
-   sha256 within a day. Run it from the Actions tab to do it right away.
+1. In swirc, bump `swircVersion` in `Sources/SwircCore/Client/Client.swift` and merge to
+   `main`.
+2. Publish a GitHub release on swirc with a matching tag, such as `v0.2.0`
+   (`gh release create v0.2.0 --repo derekelewis/swirc --target main --generate-notes`).
+   swirc's Linux release workflow attaches the Linux binaries about 10 minutes later.
+3. The [Bump swirc](.github/workflows/bump.yml) workflow here moves the formula to the new
+   release once the Linux binaries are attached, within a day. Run it from the Actions tab
+   to do it sooner.
 
-`brew test swirc` checks that `swirc --version` matches the formula version, so a missed
-step 1 shows up there.
+If step 1 is missed, swirc's Linux release workflow stops on its version check, and
+`brew test swirc` fails because `swirc --version` doesn't match the formula.
 
 ## License
 

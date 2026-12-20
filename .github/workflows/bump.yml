@@ -1,6 +1,8 @@
 name: Bump swirc
 
-# Points Formula/swirc.rb at the latest published swirc release. Runs daily, or on demand
+# Points Formula/swirc.rb at the latest published swirc release. swirc's release workflow
+# attaches the Linux binaries about 10 minutes after a release is published; until they are
+# there, a run changes nothing and a later run picks the release up. Runs daily, or on demand
 # from the Actions tab. Reads the public swirc repo, so it needs no secrets.
 on:
   schedule:
@@ -22,13 +24,21 @@ jobs:
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" tap
           cd tap
           tag=$(gh api repos/derekelewis/swirc/releases/latest --jq .tag_name)
-          url="https://github.com/derekelewis/swirc/archive/refs/tags/${tag}.tar.gz"
-          if grep -qF "url \"${url}\"" Formula/swirc.rb; then
+          base=https://github.com/derekelewis/swirc
+          src="${base}/archive/refs/tags/${tag}.tar.gz"
+          if grep -qF "url \"${src}\"" Formula/swirc.rb; then
             echo "Formula already at ${tag}"
             exit 0
           fi
-          sha=$(curl -fsSL "${url}" | sha256sum | cut -d' ' -f1)
-          sed -i -E "s|^  url \".*\"$|  url \"${url}\"|; s|^  sha256 \".*\"$|  sha256 \"${sha}\"|" Formula/swirc.rb
+          linux_sha() {
+            curl -fsSL "${base}/releases/download/${tag}/swirc-linux-$1.tar.gz.sha256" | cut -d' ' -f1
+          }
+          if ! x86_64=$(linux_sha x86_64) || ! aarch64=$(linux_sha aarch64); then
+            echo "Linux binaries for ${tag} aren't attached yet; a later run will pick it up"
+            exit 0
+          fi
+          source_sha=$(curl -fsSL "${src}" | sha256sum | cut -d' ' -f1)
+          python3 .github/scripts/bump.py "${tag}" "${source_sha}" "${x86_64}" "${aarch64}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "swirc ${tag#v}"
