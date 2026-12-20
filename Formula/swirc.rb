@@ -12,6 +12,11 @@ class Swirc < Formula
   uses_from_macos "swift" => :build
 
   def install
+    # Swift Build, the default engine in SwiftPM 6.4, runs compiler tasks with a reset environment,
+    # which breaks Homebrew's compiler shims. Have it call the system compilers directly.
+    ENV["CC"] = DevelopmentTools.locate("clang").to_s
+    ENV["CXX"] = DevelopmentTools.locate("clang++").to_s
+
     system "swift", "build", "--product", "swirc", *std_swift_args
     bin_path = Utils.safe_popen_read("swift", "build", "--show-bin-path", *std_swift_args).chomp
     bin.install "#{bin_path}/swirc"
