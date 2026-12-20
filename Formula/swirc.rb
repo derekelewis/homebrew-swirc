@@ -3,6 +3,7 @@ class Swirc < Formula
   homepage "https://github.com/derekelewis/swirc"
   url "https://github.com/derekelewis/swirc/archive/refs/tags/v0.1.0.tar.gz"
   sha256 "68596c506d1793f62ef725b9bf6d565c9a7e0bc31189172c74fd8780e9e44b67"
+  license "GPL-3.0-or-later"
   head "https://github.com/derekelewis/swirc.git", branch: "main"
 
   # swirc targets macOS 27 and needs Swift 6.4, which the macOS 27 Command Line Tools

@@ -27,3 +27,7 @@ brew install --HEAD derekelewis/swirc/swirc
 
 `brew test swirc` checks that `swirc --version` matches the formula version, so a missed
 step 1 shows up there.
+
+## License
+
+GPL-3.0-or-later, like swirc. See [LICENSE](LICENSE).
