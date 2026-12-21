@@ -1,7 +1,7 @@
 # homebrew-swirc
 
-Homebrew tap for [swirc](https://github.com/derekelewis/swirc), a terminal IRC client
-written in Swift.
+Homebrew tap for [swirc](https://github.com/derekelewis/swirc), a minimalistic, modern,
+Swift-based ircII-style IRC client with few third-party dependencies.
 
 ```sh
 brew install derekelewis/swirc/swirc

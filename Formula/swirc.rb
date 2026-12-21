@@ -1,5 +1,5 @@
 class Swirc < Formula
-  desc "Terminal IRC client written in Swift"
+  desc "Minimalistic, modern Swift-based ircII-style IRC client with few dependencies"
   homepage "https://github.com/derekelewis/swirc"
   url "https://github.com/derekelewis/swirc/archive/refs/tags/v0.1.1.tar.gz"
   sha256 "d4ebeb8b0c7599c6e5c6ad6ecdaf217c7c287e402d1f17e7bd01c7aa6104ed69"
