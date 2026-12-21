@@ -1,14 +1,14 @@
 name: Bump swirc
 
-# Points Formula/swirc.rb at the latest published swirc release. swirc's Linux release workflow
-# starts this once it has attached the Linux binaries to a new release, about 10 minutes after
-# the release is published, using a token that can only run workflows here. It can also be run
+# Points Formula/swirc.rb at the latest published swirc release. swirc's release workflow
+# starts this once it has attached the binaries to a new release, about 10 minutes after the
+# release is published, using a token that can only run workflows here. It can also be run
 # by hand from the Actions tab. If the binaries aren't attached yet, a run changes nothing.
 # Reads the public swirc repo, so it needs no secrets of its own.
 #
 # Before it moves the formula, it checks that the release's tag is signed with the key in
 # .github/allowed_signers, and that GitHub's build attestation shows swirc's own workflow built
-# each Linux tarball. If either check fails, the run fails and the formula stays where it is.
+# each tarball. If either check fails, the run fails and the formula stays where it is.
 on:
   workflow_dispatch:
 
@@ -40,26 +40,26 @@ jobs:
           fi
           dl="${RUNNER_TEMP}/download"
           mkdir -p "${dl}"
-          linux_tarball() {
-            curl -fsSL -o "${dl}/swirc-linux-$1.tar.gz" "${base}/releases/download/${tag}/swirc-linux-$1.tar.gz"
-          }
-          if ! linux_tarball x86_64 || ! linux_tarball aarch64; then
-            echo "Linux binaries for ${tag} aren't attached yet; swirc's Linux release workflow runs this again once they are"
-            exit 0
-          fi
+          shas=()
+          for target in macos-universal linux-x86_64 linux-aarch64; do
+            tarball="swirc-${target}.tar.gz"
+            if ! curl -fsSL -o "${dl}/${tarball}" "${base}/releases/download/${tag}/${tarball}"; then
+              echo "${tarball} for ${tag} isn't attached yet; swirc's release workflow runs this again once it is"
+              exit 0
+            fi
+            shas+=("$(sha256sum "${dl}/${tarball}" | cut -d' ' -f1)")
+          done
           git init -q "${dl}/swirc"
           git -C "${dl}/swirc" fetch -q --depth 1 "${base}.git" "refs/tags/${tag}:refs/tags/${tag}"
           if ! git -C "${dl}/swirc" -c gpg.ssh.allowedSignersFile="${PWD}/.github/allowed_signers" verify-tag "${tag}"; then
             echo "::error::${tag} isn't signed with the key in .github/allowed_signers; leaving the formula as it is"
             exit 1
           fi
-          for arch in x86_64 aarch64; do
-            gh attestation verify "${dl}/swirc-linux-${arch}.tar.gz" --repo derekelewis/swirc
+          for tarball in "${dl}"/*.tar.gz; do
+            gh attestation verify "${tarball}" --repo derekelewis/swirc
           done
-          x86_64=$(sha256sum "${dl}/swirc-linux-x86_64.tar.gz" | cut -d' ' -f1)
-          aarch64=$(sha256sum "${dl}/swirc-linux-aarch64.tar.gz" | cut -d' ' -f1)
           source_sha=$(curl -fsSL "${src}" | sha256sum | cut -d' ' -f1)
-          python3 .github/scripts/bump.py "${tag}" "${source_sha}" "${x86_64}" "${aarch64}"
+          python3 .github/scripts/bump.py "${tag}" "${source_sha}" "${shas[@]}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "swirc ${tag#v}"

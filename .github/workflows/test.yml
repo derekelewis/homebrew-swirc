@@ -1,7 +1,7 @@
-name: Test on Linux
+name: Test
 
-# Installs and tests the formula with Homebrew on Linux, x86_64 and arm64, after each push to
-# main, or on demand from the Actions tab.
+# Installs and tests the formula with Homebrew on macOS and Linux, each on arm64 and x86_64,
+# after each push to main, or on demand from the Actions tab.
 on:
   push:
     branches: [main]
@@ -15,10 +15,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
+      # The macOS images already have it on the PATH.
       - name: Set up Homebrew
+        if: runner.os == 'Linux'
         run: |
           if [ ! -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
             NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
