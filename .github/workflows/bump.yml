@@ -1,20 +1,24 @@
 name: Bump swirc
 
-# Points Formula/swirc.rb at the latest published swirc release. swirc's release workflow
-# attaches the Linux binaries about 10 minutes after a release is published; until they are
-# there, a run changes nothing and a later run picks the release up. Runs daily, or on demand
-# from the Actions tab. Reads the public swirc repo, so it needs no secrets.
+# Points Formula/swirc.rb at the latest published swirc release. swirc's Linux release workflow
+# starts this once it has attached the Linux binaries to a new release, about 10 minutes after
+# the release is published, using a token that can only run workflows here. It can also be run
+# by hand from the Actions tab. If the binaries aren't attached yet, a run changes nothing.
+# Reads the public swirc repo, so it needs no secrets of its own.
 #
 # Before it moves the formula, it checks that the release's tag is signed with the key in
 # .github/allowed_signers, and that GitHub's build attestation shows swirc's own workflow built
 # each Linux tarball. If either check fails, the run fails and the formula stays where it is.
 on:
-  schedule:
-    - cron: "23 14 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# One run at a time, so two runs can't both try to push the same bump.
+concurrency:
+  group: bump
+  cancel-in-progress: false
 
 jobs:
   bump:
@@ -40,7 +44,7 @@ jobs:
             curl -fsSL -o "${dl}/swirc-linux-$1.tar.gz" "${base}/releases/download/${tag}/swirc-linux-$1.tar.gz"
           }
           if ! linux_tarball x86_64 || ! linux_tarball aarch64; then
-            echo "Linux binaries for ${tag} aren't attached yet; a later run will pick it up"
+            echo "Linux binaries for ${tag} aren't attached yet; swirc's Linux release workflow runs this again once they are"
             exit 0
           fi
           git init -q "${dl}/swirc"
