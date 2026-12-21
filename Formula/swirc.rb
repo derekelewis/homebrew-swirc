@@ -21,8 +21,8 @@ class Swirc < Formula
   # runs on any distribution. Only --HEAD builds from source.
   resource "binary" do
     on_macos do
-      url "https://github.com/derekelewis/swirc/releases/download/v0.2.0/swirc-macos-universal.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      url "https://github.com/derekelewis/swirc/releases/download/v0.2.1/swirc-macos-universal.tar.gz"
+      sha256 "570107265496075ac6a465ae7939264cb7b230c1bdc0f06a8c9e3d9eed6003b8"
     end
     on_linux do
       on_intel do
