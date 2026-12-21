@@ -37,11 +37,14 @@ brew install --HEAD derekelewis/swirc/swirc
 
    swirc's Linux release workflow attaches the Linux binaries, with a build attestation for
    each, about 10 minutes later.
-3. The [Bump swirc](.github/workflows/bump.yml) workflow here moves the formula to the new
-   release once the Linux binaries are attached, within a day. Run it from the Actions tab
-   to do it sooner. It first checks that the tag is signed with the key in
+3. Once the Linux binaries are attached, swirc's Linux release workflow starts the
+   [Bump swirc](.github/workflows/bump.yml) workflow here, which moves the formula to the new
+   release a minute or so later. It first checks that the tag is signed with the key in
    [.github/allowed_signers](.github/allowed_signers) and that swirc's workflow built each
-   Linux tarball.
+   Linux tarball. If the formula doesn't move, check the "Bump Homebrew tap" job of that
+   release's run in swirc. It uses swirc's `HOMEBREW_TAP_TOKEN` secret, a fine-grained token
+   that expires; the job's comment in `linux-release.yml` says how to make a new one. You can
+   also run Bump swirc from the Actions tab here.
 
 If step 1 is missed, swirc's Linux release workflow stops on its version check, and
 `brew test swirc` fails because `swirc --version` doesn't match the formula. If the tag isn't
