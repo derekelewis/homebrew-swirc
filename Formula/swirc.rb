@@ -12,13 +12,18 @@ class Swirc < Formula
   end
 
   on_macos do
-    # swirc runs on macOS 26 or later. Building it needs Swift 6.4: Xcode 27 or its
-    # Command Line Tools, which need macOS 26.6 or later.
+    # swirc runs on macOS 26 or later. Building it with --HEAD needs Swift 6.4: Xcode 27 or
+    # its Command Line Tools, which need macOS 26.6 or later.
     depends_on macos: :tahoe
   end
 
-  # Linux installs the release's statically linked binary, which runs on any distribution.
+  # The release's prebuilt binary: universal on macOS, and statically linked on Linux, so it
+  # runs on any distribution. Only --HEAD builds from source.
   resource "binary" do
+    on_macos do
+      url "https://github.com/derekelewis/swirc/releases/download/v0.2.1/swirc-macos-universal.tar.gz"
+      sha256 "570107265496075ac6a465ae7939264cb7b230c1bdc0f06a8c9e3d9eed6003b8"
+    end
     on_linux do
       on_intel do
         url "https://github.com/derekelewis/swirc/releases/download/v0.2.1/swirc-linux-x86_64.tar.gz"
@@ -32,7 +37,7 @@ class Swirc < Formula
   end
 
   def install
-    if OS.linux? && build.stable?
+    if build.stable?
       resource("binary").stage { bin.install "swirc" }
     else
       args = std_swift_args
