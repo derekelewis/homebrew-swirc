@@ -1,0 +1,4 @@
+# The SSH key swirc release tags must be signed with (Derek Lewis's git signing key). The Bump
+# swirc workflow won't move the formula to a release whose tag isn't signed with it. If the key
+# changes, replace the line below with the new public key.
+derekelewis namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM7XF3K5QNsvgrIJO8vV54jCt21NF5z3aBGp9Ud5+KPd
