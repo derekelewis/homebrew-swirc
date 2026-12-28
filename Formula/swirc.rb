@@ -1,8 +1,8 @@
 class Swirc < Formula
   desc "Minimalistic, modern Swift-based ircII-style IRC client with few dependencies"
   homepage "https://github.com/derekelewis/swirc"
-  url "https://github.com/derekelewis/swirc/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "a819440e2cbacbc0a18f3acb5456af176b6adc1d0ec76469a02dc3924f230e08"
+  url "https://github.com/derekelewis/swirc/archive/refs/tags/v0.4.1.tar.gz"
+  sha256 "6b35c13e2c30916b5550091f8a236983773f19df43f30d9eafbb090a936f27e9"
   license "GPL-3.0-or-later"
 
   head do
@@ -21,17 +21,17 @@ class Swirc < Formula
   # runs on any distribution. Only --HEAD builds from source.
   resource "binary" do
     on_macos do
-      url "https://github.com/derekelewis/swirc/releases/download/v0.4.0/swirc-macos-universal.tar.gz"
-      sha256 "6afd9bf4922f560954fe2fcf37e3ffbdde4546206e8ef6b53f31a0aa23ad6905"
+      url "https://github.com/derekelewis/swirc/releases/download/v0.4.1/swirc-macos-universal.tar.gz"
+      sha256 "f443f662dd0992565a20ae86f71220837e3a68044d5df57135c80dc2c83f3cfd"
     end
     on_linux do
       on_intel do
-        url "https://github.com/derekelewis/swirc/releases/download/v0.4.0/swirc-linux-x86_64.tar.gz"
-        sha256 "5445ae0c713faf84f99a7c125389ec6b9bc14bd2946198f69a6a561320b7c822"
+        url "https://github.com/derekelewis/swirc/releases/download/v0.4.1/swirc-linux-x86_64.tar.gz"
+        sha256 "eb9bfc06480c107b919eb5bd837912a7fe40880147061dcb510574d9d0319b6c"
       end
       on_arm do
-        url "https://github.com/derekelewis/swirc/releases/download/v0.4.0/swirc-linux-aarch64.tar.gz"
-        sha256 "f63efbc1c0dbdbb5cec3108a85a3c538730107505a3284277ee8844498eefd76"
+        url "https://github.com/derekelewis/swirc/releases/download/v0.4.1/swirc-linux-aarch64.tar.gz"
+        sha256 "ce3adaeb72ee35b3690db5a29e111a06a235c6ef160de03aa01cc06664d07795"
       end
     end
   end
